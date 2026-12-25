@@ -1,0 +1,285 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>i RAVIN</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Tajawal:wght@400;500;700&display=swap');
+:root{--ink:#172554;--soft:#1E3A8A;--paper:#F8FAFC;--amber:#D97706;--teal:#0F766E;--brick:#DC2626;--line:#D6E0F0;--muted:#475569}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'Tajawal',sans-serif}
+h1,h2,button,.num,.file{font-family:'Cairo',sans-serif}[hidden]{display:none!important}
+.topbar{background:var(--ink);color:#F4F0E4;padding:16px 28px;font:800 20px 'Cairo',sans-serif}
+.topbar:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--amber);margin-inline-end:12px}
+main{padding:20px}.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:20px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+button,select,input,.file{font-size:13.5px;padding:10px 14px;border:1.5px solid var(--line);border-radius:9px;background:#fff;color:var(--soft)}
+button{cursor:pointer;font-weight:700}.main,#site{background:var(--ink);color:#F4F0E4}.exp{background:var(--teal);border-color:var(--teal);color:#fff}
+#tabs{gap:8px}#tabs button{border:0;background:none;color:var(--muted);border-bottom:3px solid transparent;border-radius:0}#tabs button.on{color:var(--ink);border-bottom-color:var(--amber)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}.num{font-size:34px;font-weight:900}.lbl{font-size:12.5px;color:var(--muted)}
+.a .num{color:#B45309}.t .num{color:var(--teal)}.r .num{color:var(--brick)}
+h2{font-size:21px;margin:0 auto 0 0}#msg{font-weight:700;margin-bottom:14px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:15.5px}
+th{position:relative;padding:7px 6px;color:var(--muted);font-size:14px;border-bottom:2px solid var(--line);white-space:nowrap}
+th span{cursor:pointer;color:var(--teal);padding:2px 5px}
+.menu{position:absolute;top:100%;left:0;z-index:25;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px #1b223138;min-width:132px}
+
+td{text-align:center;padding:6px;border-bottom:1px solid var(--line)}tr:hover td{background:#FAFAF7}
+.badge{display:inline-block;background:#EFF3EE;color:var(--teal);padding:4px 11px;border-radius:999px;font-weight:700;font-size:13.5px}.badge.no{background:#FBEAE8;color:var(--brick)}
+.pair{display:flex;gap:6px;justify-content:center}.pair small{display:block;font-size:10px;color:var(--muted);text-decoration:underline}
+.thumb,.miss{width:80px;height:80px;border-radius:10px;border:1px solid var(--line);background:#F0F1EC}
+.thumb{object-fit:cover;display:block;position:relative;transition:transform .2s}.thumb:hover{transform:scale(5);z-index:99;box-shadow:0 18px 44px #1b223173}
+.miss{display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}
+@media(max-width:700px){main{padding:8px}.panel{padding:10px}table{font-size:11.5px}th{font-size:10.5px;padding:4px 2px}td{padding:4px 2px}.thumb,.miss{width:34px;height:34px;border-radius:6px;font-size:7px}.tw{overflow-x:auto}}
+@media print{.bar,.topbar,#msg,#alt,.stats{display:none!important}.thumb,.miss{width:55px;height:55px}}
+.tw{overflow:auto;max-height:80vh}
+thead th{position:sticky;top:0;z-index:100;background:#fff}
+.thumb{transform-origin:top left}
+.fbtn{padding:0 6px;margin-inline-start:5px;font-size:12px;border-radius:6px;color:var(--teal)}.fbtn.act{background:var(--teal);color:#fff}
+.pop{position:fixed;z-index:200;width:250px;max-height:90vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px #1b223138;padding:10px;display:flex;flex-direction:column;gap:8px}
+.pop label{display:flex;gap:8px;align-items:center;font-size:13px;padding:3px}.pop label[hidden]{display:none}.pop small{margin-inline-start:auto;color:var(--muted)}
+.fl{max-height:220px;min-height:60px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px}
+.fb{display:flex;flex-wrap:wrap;gap:5px}.fb button{flex:1;padding:6px;font-size:12px}
+@media print{.tw{max-height:none;overflow:visible}thead th{position:static}.fbtn{display:none}}
+.upload-card{flex:1 1 240px;background:#fff;border:1.5px dashed var(--line);border-radius:16px;padding:18px 12px;text-align:center}
+.upload-card.dragover{border-color:var(--amber);background:#FBF6EA}
+.step-tag{display:inline-block;background:var(--ink);color:var(--amber);font:800 11.5px 'Cairo',sans-serif;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.upload-card h3{font:800 18px 'Cairo',sans-serif;margin:0 0 10px}
+.upload-card input[type=file]{display:none}
+.upload-btn{display:inline-block;cursor:pointer;background:var(--amber);color:var(--ink);font:800 14px 'Cairo',sans-serif;padding:10px 20px;border-radius:10px}
+.upload-status{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--teal);min-height:16px}
+</style><style id="hide"></style></head><body>
+<div class="topbar">i RAVIN</div><main>
+<div class="bar"><button id="bIndex" class="main">REPORT</button><button id="bImg">Create Images</button></div><div id="pIndex" dir="ltr"><div class="panel"><div class="bar"><button id="site">1. هات أكواد الموقع</button>
+<div class="upload-card"><div class="step-tag">2. ارفع شيت المخزون</div><h3>اختيار ملف</h3><label class="upload-btn" for="file">اختيار ملف</label><input type="file" id="file" accept=".xlsx,.xls,.csv"><div class="upload-status"></div></div>
+<label>لوكيشن الفرع <select id="loc"></select></label></div>
+<div id="alt" hidden><p>المتصفح منع القراءة المباشرة. افتح shop.iravin.com ثم F12 ثم Console، الصق السكريبت واضغط Enter، وارفع ملف ravin-site.json هنا.</p>
+<div class="bar"><button id="copy">انسخ السكريبت</button><div class="upload-card"><div class="step-tag">ravin-site.json</div><h3>اختيار ملف</h3><label class="upload-btn" for="json">اختيار ملف</label><input type="file" id="json" accept=".json"><div class="upload-status"></div></div></div></div></div>
+<div id="msg">ابدأ بالخطوة 1 وبعدها ارفع الشيت.</div>
+<div class="bar" id="tabs"><button data-f="no" class="on">مش مرفوع</button><button data-f="yes">مرفوع</button><button data-f="all">كل الموديلات</button></div>
+<div class="stats" id="stats"></div>
+<div class="panel"><div class="bar"><h2>ملخص الموديلات</h2><input id="q" placeholder="دور بالكود أو الدبارتمنت..."><button id="clear">مسح كل الفلاتر</button><button id="showcols" hidden>إظهار الأعمدة</button>
+<button class="exp" id="xl">إكسل</button><button class="exp" id="csv">جوجل شيت</button><button class="exp" id="pdf">PDF</button></div>
+<a id="link" hidden>لينك تنزيل الإكسل</a><div class="tw"><table><thead><tr></tr></thead><tbody></tbody></table></div></div></div><div id="pImg" hidden><div class="panel"><h2>Create Images</h2><p>ارفع شيت المخزون في تاب REPORT الأول عشان الخامة والدبارتمنت يتملوا لوحدهم.</p>
+<div class="bar"><input id="gkey" type="password" placeholder="Gemini API key"><select id="gmodel"><option>gemini-nano-banana-3</option><option>gemini-3.1-flash-image</option><option>gemini-3-pro-image</option></select></div>
+<div class="bar"><input id="gcode" placeholder="اكتب الكود"><button id="gfind">هات الصور</button><select id="gsex"><option value="">رجالي ولا حريمي؟</option><option value="man">رجالي</option><option value="woman">حريمي</option></select><input id="gmat" placeholder="الخامة (Main Material)"></div>
+<div class="bar" id="grefs"></div>
+<div class="bar"><div class="upload-card"><div class="step-tag">أو ارفع صورة للموديل</div><h3>اختيار ملف</h3><label class="upload-btn" for="gfile">اختيار ملف</label><input type="file" id="gfile" accept="image/*"><div class="upload-status"></div></div><div class="upload-card"><div class="step-tag">صورة من الموقع كمثال للستايل (اختياري)</div><h3>اختيار ملف</h3><label class="upload-btn" for="gstyle">اختيار ملف</label><input type="file" id="gstyle" accept="image/*"><div class="upload-status"></div></div></div>
+<div class="bar" id="shots"></div><button class="main" id="ggo">CREATE IMAGE</button> <button id="gfree">من غير مفتاح: جهّز لتطبيق Gemini</button> <a href="https://gemini.google.com/app" target="_blank" rel="noopener">افتح Gemini</a> <b id="gmsg"></b><textarea id="gprompt" hidden rows="6" style="width:100%;margin-top:8px" dir="ltr"></textarea><div class="bar" id="gout"></div></div></div></main>
+<script>
+const $=s=>document.querySelector(s);
+const HEAD=['الصور','الكود','توتال الموديل','الدبارتمنت','Main Material','Seasonality','X Season','الموقع'];
+let site=null,rows=[],items=[],filter='no';
+const norm=c=>String(c).toUpperCase().trim().replace(/^0/,'O');
+const say=t=>$('#msg').textContent=t;
+async function pull(base,progress){
+  const map={};
+  for(let p=1;p<=100;p++){
+    const r=await fetch(base+'/products.json?limit=250&page='+p);
+    if(!r.ok)throw new Error(r.status);
+    const list=(await r.json()).products;
+    if(!list.length)break;
+    for(const x of list){
+      const img=x.images[0]?x.images[0].src:'';
+      const names=[x.title,x.handle,...x.variants.map(v=>v.sku),...x.images.map(i=>i.src.split('/').pop().split('?')[0])].join(' ');
+      for(const c of names.match(/(?<![a-z0-9])[ro0]?\d{5,6}(?!\d)/gi)||[]){
+        const k=c.toUpperCase().replace(/^0/,'O'); if(!(k in map))map[k]=img;
+      }
+    }
+    if(progress)progress(p);
+  }
+  return map;
+}
+$('#site').onclick=async()=>{
+  try{site=await pull('https://shop.iravin.com',p=>say('بقرأ الموقع، صفحة '+p));
+    say('تم: '+Object.keys(site).length+' كود على الموقع.');build();}
+  catch(e){$('#alt').hidden=false;say('القراءة المباشرة فشلت، استخدم الطريقة البديلة اللي فوق.');}
+};
+$('#copy').onclick=()=>{
+  const s='('+pull.toString()+')(location.origin,p=>console.log(p)).then(m=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(m)]));a.download="ravin-site.json";a.click()})';
+  navigator.clipboard.writeText(s).then(()=>say('السكريبت اتنسخ.'),()=>prompt('انسخ السكريبت',s));
+};
+$('#json').onchange=async e=>{
+  try{site=JSON.parse(await e.target.files[0].text());say('تم تحميل '+Object.keys(site).length+' كود من الموقع.');build();}
+  catch(x){say('الملف ده مش ravin-site.json سليم.');}
+};
+$('#file').onchange=async e=>{
+  const wb=XLSX.read(await e.target.files[0].arrayBuffer());
+  rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+  if(!rows.length||!('Quantity' in rows[0])||!('Location' in rows[0]))return say('الشيت لازم يكون فيه عمود Quantity وعمود Location.');
+  const count={};rows.forEach(r=>{const l=String(r.Location).trim();count[l]=(count[l]||0)+1});
+  const locs=Object.keys(count).sort((a,b)=>count[b]-count[a]);
+  $('#loc').replaceChildren(...locs.map(l=>new Option(l,l)));
+  $('#loc').value=locs.find(l=>/^[^\/]+\/stock$/i.test(l))||locs[0];
+  build();
+};
+$('#loc').onchange=build;
+function build(){
+  if(!rows.length)return;
+  const first=Object.keys(rows[0])[0],m={};
+  for(const r of rows){
+    if(String(r.Location).trim()!==$('#loc').value)continue;
+    const raw=String(r[first]).trim(),i=Math.max(raw.lastIndexOf('-'),raw.lastIndexOf('_'));
+    const code=norm(i>0?raw.slice(0,i):raw);if(!code)continue;
+    const it=m[code]||(m[code]={code,qty:0,dept:'',mat:'',sea:'',xs:''});
+    it.qty+=Number(r.Quantity)||0;
+    const d=String(r['Product/Name']||'').match(/\(\s*([A-Za-z]{3})[A-Za-z]*\s*\)/);
+    if(d&&!it.dept)it.dept=d[1].toUpperCase();
+    it.mat=it.mat||r['Main Material'];it.sea=it.sea||r.Seasonality;it.xs=it.xs||r['X Season'];
+  }
+  items=Object.values(m).sort((a,b)=>a.dept.localeCompare(b.dept)||a.code.localeCompare(b.code));
+  options();draw();
+}
+const on=it=>!!site&&it.code in site;
+const FIELDS=[['dept','الدبارتمنت'],['mat','Main Material'],['sea','Seasonality'],['xs','X Season']],KEYS=['code','qty','dept','mat','sea','xs'];
+let sort={col:2,dir:1};
+const el=(tag,cls,text)=>Object.assign(document.createElement(tag),{className:cls||'',textContent:text??''});
+const F={},hidden=new Set();
+const cell=(it,i)=>String(vals(it)[i-1]??'');
+const cmp=(a,b)=>a.localeCompare(b,'ar',{numeric:true});
+function options(){for(const k in F)delete F[k];}
+const closePop=()=>document.querySelector('.pop')?.remove();
+const oldUrl=c=>'https://www.ravinjeans.com/collection/small/'+c+'a.jpg';
+const newUrls=c=>['https://www.ravinjeans.com/collection/large/'+c.replace(/^[RO]/,x=>x.toLowerCase())+'a.jpeg',site&&site[c]].filter(Boolean);
+function thumb(urls,label,code){
+  const box=el('div'),img=new Image(),link=el('a');let n=0;
+  img.className='thumb';img.loading='lazy';img.alt=code;link.target='_blank';link.append(el('small','',label));
+  const set=()=>{img.src=link.href=urls[n]};
+  img.onerror=()=>{if(++n<urls.length)set();else{img.replaceWith(el('div','miss','لا توجد صورة'));link.remove()}};
+  set();box.append(img,link);return box;
+}
+const base=()=>{const q=$('#q').value.trim().toUpperCase();return items.filter(it=>(!site||filter==='all'||on(it)===(filter==='yes'))&&(!q||(it.code+' '+it.dept).includes(q)));};
+const passes=(it,skip)=>Object.keys(F).every(i=>+i===skip||F[i].has(cell(it,+i)));
+const shown=()=>base().filter(it=>passes(it)).sort((a,b)=>sort.dir*cmp(cell(a,sort.col),cell(b,sort.col)));
+const vals=it=>[it.code,it.qty,it.dept,it.mat,it.sea,it.xs,site?(on(it)?'مرفوع':'مش مرفوع'):'لسه متفحصش'];
+function head(){
+  $('thead tr').replaceChildren(...HEAD.map((h,i)=>{
+    const th=el('th','',h);if(!i)return th;
+    const b=el('button','fbtn'+(F[i]||sort.col===i?' act':''),'▾');b.onclick=e=>{e.stopPropagation();openPop(b,i)};th.append(b);return th;
+  }));
+}
+function openPop(btn,i){
+  closePop();
+  const pop=el('div','pop'),count={};
+  base().filter(it=>passes(it,i)).forEach(it=>{const v=cell(it,i);count[v]=(count[v]||0)+1});
+  const button=(text,fn,cls)=>{const b=el('button',cls,text);b.onclick=fn;return b};
+  const done=()=>{closePop();draw()};
+  const find=el('input'),list=el('div','fl'),all=el('input');find.placeholder='بحث...';all.type='checkbox';
+  const boxes=Object.keys(count).sort(cmp).map(v=>{const l=el('label'),c=el('input');c.type='checkbox';c.value=v;c.checked=!F[i]||F[i].has(v);l.append(c,el('span','',v||'(فاضي)'),el('small','',count[v]));list.append(l);return c});
+  const visible=()=>boxes.filter(c=>!c.parentNode.hidden);
+  all.checked=boxes.every(c=>c.checked);all.onchange=()=>visible().forEach(c=>c.checked=all.checked);
+  find.oninput=()=>{boxes.forEach(c=>c.parentNode.hidden=!c.value.toLowerCase().includes(find.value.toLowerCase()));all.checked=true;boxes.forEach(c=>c.checked=!c.parentNode.hidden)};
+  const sorts=el('div','fb'),actions=el('div','fb'),pick=el('label');pick.append(all,el('span','','تحديد الكل'));
+  sorts.append(button('ترتيب تصاعدي',()=>{sort={col:i,dir:1};done()}),button('ترتيب تنازلي',()=>{sort={col:i,dir:-1};done()}));
+  actions.append(button('تطبيق',()=>{const picked=boxes.filter(c=>c.checked).map(c=>c.value);if(picked.length===boxes.length)delete F[i];else F[i]=new Set(picked);done()},'main'),
+    button('مسح الفلتر',()=>{delete F[i];done()}),button('إخفاء العمود',()=>{hidden.add(i);done()}));
+  pop.append(sorts,find,pick,list,actions);pop.onclick=e=>e.stopPropagation();document.body.append(pop);
+  const r=btn.getBoundingClientRect();
+  pop.style.left=Math.max(8,Math.min(r.left,innerWidth-258))+'px';
+  pop.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-pop.offsetHeight-8))+'px';
+}
+document.addEventListener('click',closePop);
+function hideCols(){$('#hide').textContent=[...hidden].map(i=>`th:nth-child(${i+1}),td:nth-child(${i+1}){display:none}`).join('');$('#showcols').hidden=!hidden.size;}
+function draw(){
+  head();hideCols();const list=shown();
+  $('tbody').replaceChildren(...list.map(it=>{
+    const tr=el('tr'),pair=el('div','pair');pair.append(thumb([oldUrl(it.code)],'قديمة',it.code),thumb(newUrls(it.code),'جديدة',it.code));
+    tr.insertCell().append(pair);
+    vals(it).forEach((v,i)=>{const td=tr.insertCell();if(i===2&&v)td.append(el('span','badge',v));else if(i===6)td.append(el('span','badge'+(on(it)?'':' no'),v));else td.textContent=v});
+    return tr;
+  }));
+  const yes=items.filter(on).length;
+  $('#stats').replaceChildren(...[['','عدد الموديلات المعروضة',list.length],['a','إجمالي القطع',list.reduce((n,i)=>n+i.qty,0)],['t','مرفوع على الموقع',site?yes:'-'],['r','مش مرفوع',site?items.length-yes:'-']].map(([c,l,n])=>{const d=el('div','stat '+c);d.append(el('div','num',n),el('div','lbl',l));return d}));
+  if(items.length)say(site?'موديلات الفرع: '+items.length:'دوس خطوة 1 عشان أقارن بالموقع.');
+}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+$('#q').oninput=draw;
+$('#clear').onclick=()=>{options();$('#q').value='';draw()};
+$('#showcols').onclick=()=>{hidden.clear();draw()};
+function save(data,name){const a=el('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click();}
+function download(blob,name){const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
+  $('#link').href=a.href;$('#link').download=name;$('#link').hidden=false;}
+$('#xl').onclick=async()=>{
+  const list=shown();if(!list.length)return say('مفيش بيانات للتنزيل. ارفع الشيت أو امسح الفلاتر.');
+  $('#xl').disabled=true;$('#link').hidden=true;
+  try{
+    const wb=new ExcelJS.Workbook(),fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}}),line={style:'thin',color:{argb:'FFD8DEE8'}};
+    const sheet=(name,cols,data,widths,total)=>{
+      const ws=wb.addWorksheet(name,{views:[{rightToLeft:false,state:'frozen',ySplit:2,showGridLines:false}]});
+      ws.mergeCells(1,1,1,cols.length);ws.getCell(1,1).value='i RAVIN | '+name+' | '+($('#loc').value||'')+' | '+new Date().toLocaleDateString('en-GB');
+      ws.addRow(cols);data.forEach(r=>ws.addRow(r));if(total)ws.addRow(total);
+      widths.forEach((w,k)=>ws.getColumn(k+1).width=w);
+      ws.eachRow((row,n)=>{row.height=n===1?32:n===2?28:22;for(let k=1;k<=cols.length;k++){const c=row.getCell(k),head=n<3,sum=total&&n===data.length+3;
+        c.alignment={horizontal:'center',vertical:'middle'};c.border={top:line,bottom:line,left:line,right:line};
+        c.font={name:'Calibri',size:n===1?15:11,bold:head||sum,color:{argb:head?'FFFFFFFF':'FF0F172A'}};
+        if(head)c.fill=fill(n===1?'FF1E3A8A':'FF0F172A');else if(sum)c.fill=fill('FFFDE68A');else if(n%2===0)c.fill=fill('FFF6F8FB');}});
+      ws.autoFilter={from:{row:2,column:1},to:{row:data.length+2,column:cols.length}};return ws;
+    };
+    const sum=l=>l.reduce((n,i)=>n+i.qty,0);
+    sheet('الموديلات',HEAD.slice(1),list.map(vals),[16,14,14,18,14,16,14],['الإجمالي',sum(list),'','','','','']);
+    const depts=[...new Set(list.map(i=>i.dept))].sort();
+    sheet('ملخص الدبارتمنت',['الدبارتمنت','عدد الموديلات','إجمالي القطع','مرفوع','مش مرفوع'],depts.map(d=>{const l=list.filter(i=>i.dept===d),y=l.filter(on).length;return[d||'بدون',l.length,sum(l),site?y:'-',site?l.length-y:'-']}),[18,16,16,12,12]);
+    download(new Blob([await wb.xlsx.writeBuffer()]),'ravin-index-'+filter+'.xlsx');say('الإكسل جاهز. لو ما نزلش لوحده دوس على لينك التنزيل.');
+  }catch(e){say('الإكسل فشل: '+e.message)}
+  $('#xl').disabled=false;
+};
+$('#csv').onclick=()=>save('\ufeff'+[HEAD.slice(1),...shown().map(vals)].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),'ravin-index.csv');
+$('#pdf').onclick=()=>{document.querySelectorAll('.thumb').forEach(i=>i.loading='eager');setTimeout(()=>print(),1500)};
+const SHOTS=[['front view, full body','قدام'],['back view, full body','ضهر'],['side view, three quarter','جنب'],['close-up of the fabric and details on the model','تفاصيل']];
+SHOTS.forEach(([v,t],i)=>{const l=el('label'),c=el('input');c.type='checkbox';c.value=v;c.checked=i<1;l.append(c,' '+t);$('#shots').append(l)});
+const tab=img=>{$('#pIndex').hidden=img;$('#pImg').hidden=!img;$('#bImg').className=img?'main':'';$('#bIndex').className=img?'':'main'};
+$('#bIndex').onclick=()=>tab(false);$('#bImg').onclick=()=>tab(true);
+try{$('#gkey').value=localStorage.getItem('gkey')||''}catch(e){}
+let ref=null;
+const gsay=t=>$('#gmsg').textContent=t;
+const b64=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok({inlineData:{mimeType:blob.type||'image/jpeg',data:r.result.split(',')[1]}});r.readAsDataURL(blob)});
+$('#gfind').onclick=()=>{
+  const code=norm($('#gcode').value),it=items.find(i=>i.code===code);ref=null;$('#grefs').replaceChildren();if(!code)return;
+  $('#gmat').value=it?it.mat:'';$('#gsex').value=it&&it.dept[0]==='M'?'man':it&&it.dept[0]==='W'?'woman':'';
+  [['قديمة',[oldUrl(code)]],['جديدة',newUrls(code)]].forEach(([label,urls])=>{
+    const card=el('label'),radio=el('input'),t=thumb(urls,label,code);radio.type='radio';radio.name='ref';
+    radio.onchange=()=>{ref=t.querySelector('img')?.src};card.append(radio,t);$('#grefs').append(card);});
+  gsay('اختار الصورة اللي هنشتغل منها.');
+};
+$('#ggo').onclick=async()=>{
+  const key=$('#gkey').value.trim(),sex=$('#gsex').value,file=$('#gfile').files[0],style=$('#gstyle').files[0];
+  const shots=[...$('#shots').querySelectorAll('input:checked')];
+  if(!key)return gsay('حط الـ API key.');if(!sex)return gsay('اختار رجالي ولا حريمي.');if(!file&&!ref)return gsay('اختار أو ارفع صورة للموديل.');
+  try{localStorage.setItem('gkey',key)}catch(e){}
+  $('#ggo').disabled=true;
+  try{
+    let source=file;
+    if(!source){const r=await fetch('https://images.weserv.nl/?w=1024&output=jpg&url='+encodeURIComponent(ref));if(!r.ok)throw new Error('مقدرتش أجيب الصورة، ارفعها من جهازك');source=await r.blob();}
+    const first=await b64(source),extra=style?[await b64(style)]:[];
+    for(const shot of shots){
+      gsay('بعمل صورة '+shot.parentNode.textContent+'...');
+      const text='Fashion e-commerce catalog photo, portrait 3:4. An adult '+sex+' model wearing exactly the garment in the first image. Keep its color, cut, print, logo, stitching and details unchanged. '+($('#gmat').value?'Fabric: '+$('#gmat').value+', show its real texture. ':'')+'Shot: '+shot.value+'. Photorealistic, soft studio light, clean light background.'+(extra.length?' Match the pose style, lighting and background of the second image, but not its clothes.':'');
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+$('#gmodel').value+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text},first,...extra]}],generationConfig:{responseModalities:['IMAGE']}})});
+      const d=await r.json();if(!r.ok)throw new Error(d.error?.message||r.status);
+      const part=d.candidates?.[0]?.content?.parts?.find(x=>x.inlineData);if(!part)throw new Error('الموديل ما رجعش صورة');
+      const src='data:'+part.inlineData.mimeType+';base64,'+part.inlineData.data,a=el('a'),img=new Image();
+      img.src=src;img.style.width='220px';a.href=src;a.download=($('#gcode').value.trim()||'model')+'_'+($('#gout').children.length+1)+(part.inlineData.mimeType.includes('png')?'.png':'.jpg');
+      a.append(img,el('div','','تنزيل'));$('#gout').append(a);
+    }
+    gsay('خلصت. راجع الصور على القطعة الحقيقية قبل ما ترفعها.');
+  }catch(e){gsay('حصل خطأ: '+e.message)}
+  $('#ggo').disabled=false;
+};
+$('#gfree').onclick=async()=>{
+  const sex=$('#gsex').value,file=$('#gfile').files[0];
+  if(!sex)return gsay('اختار رجالي ولا حريمي.');if(!file&&!ref)return gsay('اختار أو ارفع صورة للموديل.');
+  const views=[...$('#shots').querySelectorAll('input:checked')].map(c=>c.value).join(', then ');
+  const text='Create a fashion e-commerce catalog photo, portrait 3:4. An adult '+sex+' model wearing exactly the garment in the attached image. Keep its color, cut, print, logo, stitching and details unchanged. '+($('#gmat').value?'Fabric: '+$('#gmat').value+', show its real texture. ':'')+'Shot: '+(views||'front view, full body')+'. One separate image per shot. Photorealistic, soft studio light, clean light background.';
+  $('#gprompt').value=text;$('#gprompt').hidden=false;
+  let copied=true;try{await navigator.clipboard.writeText(text)}catch(e){copied=false;$('#gprompt').select()}
+  let got=true;
+  if(!file)try{const r=await fetch('https://images.weserv.nl/?w=1024&output=jpg&url='+encodeURIComponent(ref));if(!r.ok)throw 0;download(await r.blob(),($('#gcode').value.trim()||'model')+'_ref.jpg');$('#link').hidden=true}catch(e){got=false}
+  gsay((copied?'البرومبت اتنسخ. ':'انسخ البرومبت من المربع. ')+(got?'افتح Gemini، ارفع صورة القطعة والصق.':'الصورة ما نزلتش، احفظها بإيدك وارفعها في Gemini.'));
+};
+document.querySelectorAll('.upload-card').forEach(card=>{
+  const input=card.querySelector('input'),status=card.querySelector('.upload-status');
+  input.addEventListener('change',()=>{status.textContent=input.files[0]?input.files[0].name:''});
+  card.ondragover=e=>{e.preventDefault();card.classList.add('dragover')};
+  card.ondragleave=()=>card.classList.remove('dragover');
+  card.ondrop=e=>{e.preventDefault();card.classList.remove('dragover');if(!e.dataTransfer.files.length)return;input.files=e.dataTransfer.files;input.dispatchEvent(new Event('change'))};
+});
+draw();
+</script></body></html>
